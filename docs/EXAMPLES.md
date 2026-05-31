@@ -433,6 +433,78 @@ rm temp.jpg
 
 ---
 
+## System Integration
+
+### fastfetch Integration
+
+Add ASCII art to fastfetch output by creating a custom logo:
+
+1. Generate ASCII art:
+   ```bash
+   asciimia convert ~/Pictures/logo.png --width 40 --color > ~/.config/fastfetch/logo.txt
+   ```
+
+2. Configure fastfetch (`~/.config/fastfetch/config.jsonc`):
+   ```json
+   {
+     "logo": {
+       "type": "file",
+       "source": "~/.config/fastfetch/logo.txt",
+       "color": "none"
+     }
+   }
+   ```
+
+### MOTD (Message of the Day) Integration
+
+**Option 1: Static MOTD**
+
+```bash
+# Generate ASCII art banner
+asciimia convert ~/logo.png --width 60 --color | sudo tee /etc/motd
+
+# Or add to /etc/update-motd.d/20-asciimia (Ubuntu/Debian):
+#!/bin/bash
+asciimia convert /usr/share/pixmaps/logo.png --width 60 --color
+```
+
+**Option 2: Dynamic MOTD (random images)**
+
+Create `/etc/update-motd.d/20-asciimia`:
+```bash
+#!/bin/bash
+IMAGE=$(find ~/Pictures/motd -name "*.png" | shuf -n 1)
+asciimia convert "$IMAGE" --width 60 --color --chars " .:-=+*#%@"
+```
+
+Make executable: `sudo chmod +x /etc/update-motd.d/20-asciimia`
+
+### Shell Startup Integration
+
+**Add to ~/.bashrc or ~/.zshrc:**
+
+```bash
+# Display random ASCII art on shell startup
+if [ -d ~/Pictures/ascii-collection ]; then
+    IMAGE=$(find ~/Pictures/ascii-collection -type f | shuf -n 1)
+    asciimia convert "$IMAGE" --width 60 --color 2>/dev/null || true
+fi
+```
+
+**Performance tip:** Pre-generate ASCII art for faster shell startup:
+```bash
+# Generate once
+mkdir ~/.ascii-cache
+for img in ~/Pictures/*.png; do
+    asciimia convert "$img" --width 60 --color > ~/.ascii-cache/$(basename "$img").txt
+done
+
+# Display from cache in ~/.bashrc
+cat $(find ~/.ascii-cache -name "*.txt" | shuf -n 1)
+```
+
+---
+
 ## Performance Notes
 
 Conversion time varies with:

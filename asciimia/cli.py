@@ -4,8 +4,28 @@ import os
 import click
 from pathlib import Path
 from .converter import ASCIIConverter
+from . import __version__
 
-@click.group()
+HELP_EPILOG = """
+Default color palette (dark to light):
+  @  %  #  *  +  =  -  :  .  (space)
+
+Color depth modes:
+  • xterm256:  256 colors (default, widely supported)
+  • 16:        16 ANSI colors (maximum compatibility)
+  • truecolor: 24-bit RGB (modern terminals)
+"""
+
+@click.group(
+    context_settings={'help_option_names': ['-h', '--help']},
+    epilog=HELP_EPILOG
+)
+@click.version_option(
+    version=__version__,
+    prog_name='asciimia',
+    message='%(prog)s version %(version)s',
+    help='Show version number and exit'
+)
 def cli():
     """asciimia: CLI-based ASCII converter."""
     pass
@@ -114,11 +134,11 @@ complete -f -c asciimia -a "(__fish_asciimia_complete)"
               help='Save ASCII art to file instead of printing to terminal')
 @click.option('--width', '-w', type=int, default=100,
               help='Output width in characters (range: 20-200, default: 100)')
-@click.option('--chars', '-c', default='@%#*+=-:. ',
+@click.option('--chars', '-C', default='@%#*+=-:. ',
               help='Character set for ASCII art, from dark to light (default: "@%#*+=-:. ")')
-@click.option('--color', is_flag=True,
+@click.option('--color', '-c', is_flag=True,
               help='Enable colored ASCII output using ANSI escape codes')
-@click.option('--color-depth', type=click.Choice(['xterm256', '16', 'truecolor'], case_sensitive=False),
+@click.option('--color-depth', '-D', type=click.Choice(['xterm256', '16', 'truecolor'], case_sensitive=False),
               default='xterm256',
               help='Color depth for colored output (default: xterm256)')
 def convert(input_file, output, width, chars, color, color_depth):
@@ -155,7 +175,11 @@ def convert(input_file, output, width, chars, color, color_depth):
             output_path.write_text(ascii_art)
             click.echo(f"Converted to: {output_path}")
         else:
-            click.echo(ascii_art)
+            # Use print() for colored output to preserve ANSI codes
+            if color:
+                print(ascii_art)
+            else:
+                click.echo(ascii_art)
 
     except Exception as e:
         click.echo(f"Error: {str(e)}", err=True)

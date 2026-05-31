@@ -338,6 +338,21 @@ class TestConversion:
 
         assert not ascii_art.startswith('\n')
 
+    def test_colored_output_contains_ansi_codes(self, temp_image):
+        """Test that colored output contains ANSI escape codes."""
+        # Test with color=True
+        converter_colored = ASCIIConverter(width=50, color=True, color_depth='xterm256')
+        colored_output = converter_colored.convert(str(temp_image))
+
+        assert '\033[' in colored_output, "Colored output should contain ANSI escape codes"
+        assert '\033[0m' in colored_output, "Colored output should contain ANSI reset codes"
+
+        # Test with color=False
+        converter_plain = ASCIIConverter(width=50, color=False)
+        plain_output = converter_plain.convert(str(temp_image))
+
+        assert '\033[' not in plain_output, "Non-colored output should NOT contain ANSI escape codes"
+
 
 class TestEdgeCases:
     """Test edge cases and error handling."""
